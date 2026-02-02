@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>To-Do & Calendar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #d9cfff, #c9f2ff);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* MAIN CARD */
+.container {
+  width: 900px;
+  background: rgba(255,255,255,0.9);
+  border-radius: 24px;
+  padding: 30px;
+  display: grid;
+  grid-template-columns: 2fr 1fr; /* calendar smaller */
+  gap: 25px;
+  box-shadow: 0 20px 45px rgba(0,0,0,0.15);
+}
+
+/* TITLES */
+h2 {
+  margin: 0 0 15px;
+  text-align: center;
+  color: #6b5cff;
+}
+
+/* ================= TO DO ================= */
+.todo {
+  padding: 20px;
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.input-box {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+input {
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #d0d7ff;
+  outline: none;
+}
+
+button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #8f7cff, #6bdcff);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* TASK LIST */
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: linear-gradient(135deg, #ede9ff, #e8faff);
+  border-radius: 14px;
+}
+
+.task-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #6b5cff;
+}
+
+.completed span {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.delete {
+  background: none;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  color: #ff5c5c;
+}
+
+/* ================= CALENDAR ================= */
+.calendar {
+  padding: 20px;
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.month {
+  text-align: center;
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #6b5cff;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.day-name {
+  color: #888;
+}
+
+.date {
+  padding: 6px;
+  border-radius: 50%;
+}
+
+.today {
+  background: #6b5cff;
+  color: white;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .container {
+    grid-template-columns: 1fr;
+    width: 95%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- TO DO LIST -->
+  <div class="todo">
+    <h2>📝 To-Do List</h2>
+
+    <div class="input-box">
+      <input type="text" id="taskInput" placeholder="Add your task...">
+      <button onclick="addTask()">Add</button>
+    </div>
+
+    <ul id="taskList"></ul>
+  </div>
+
+  <!-- MINIMAL CALENDAR -->
+  <div class="calendar">
+    <h2>📅 Calendar</h2>
+    <div class="month" id="monthYear"></div>
+    <div class="days" id="calendarDays"></div>
+  </div>
+
+</div>
+
+<script>
+/* ===== TO DO LOGIC ===== */
+const taskInput = document.getElementById("taskInput");
+const taskList = document.getElementById("taskList");
+
+function addTask() {
+  if (taskInput.value.trim() === "") return;
+
+  const li = document.createElement("li");
+
+  const left = document.createElement("div");
+  left.className = "task-left";
+
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.onchange = () => li.classList.toggle("completed");
+
+  const span = document.createElement("span");
+  span.textContent = taskInput.value;
+
+  left.append(checkbox, span);
+
+  const delBtn = document.createElement("button");
+  delBtn.innerHTML = "🗑";
+  delBtn.className = "delete";
+  delBtn.onclick = () => li.remove();
+
+  li.append(left, delBtn);
+  taskList.appendChild(li);
+
+  taskInput.value = "";
+}
+
+/* ===== MINIMAL CALENDAR LOGIC ===== */
+const monthYear = document.getElementById("monthYear");
+const calendarDays = document.getElementById("calendarDays");
+
+const now = new Date();
+const year = now.getFullYear();
+const month = now.getMonth();
+
+const monthNames = [
+  "January","February","March","April","May","June",
+  "July","August","September","October","November","December"
+];
+
+monthYear.textContent = `${monthNames[month]} ${year}`;
+
+["S","M","T","W","T","F","S"].forEach(d => {
+  const div = document.createElement("div");
+  div.className = "day-name";
+  div.textContent = d;
+  calendarDays.appendChild(div);
+});
+
+const firstDay = new Date(year, month, 1).getDay();
+const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+for (let i = 0; i < firstDay; i++) {
+  calendarDays.appendChild(document.createElement("div"));
+}
+
+for (let d = 1; d <= daysInMonth; d++) {
+  const div = document.createElement("div");
+  div.className = "date";
+  div.textContent = d;
+  if (d === now.getDate()) div.classList.add("today");
+  calendarDays.appendChild(div);
+}
+</script>
+
+</body>
+</html>
